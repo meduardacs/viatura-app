@@ -1,8 +1,8 @@
 # Checklist Diário de Viatura
 
 Aplicação web (Python/Flask) para controlar o checklist diário de equipamentos
-da viatura: mostra se está **completa** ou **faltando materiais**, e — para
-cada item faltante — quem retirou (nome e matrícula) e com quem o material
+da viatura: mostra se está **completa** ou **faltando materiais**, e para
+cada item faltante quem retirou (nome e matrícula) e com quem o material
 está no momento. É responsiva: funciona bem tanto no computador quanto no
 celular.
 
