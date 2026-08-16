@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Checklists · Viatura{% endblock %}
+{% block content %}
+
+<h1 style="margin-bottom:4px;">Checklists registrados</h1>
+<p class="helper-text">Toque em um checklist para ver detalhes, materiais faltantes e quem está com eles.</p>
+
+{% if resumo %}
+  {% for r in resumo %}
+    {% set c = r.checklist %}
+    <a class="list-row" href="{{ url_for('checklist_detail', checklist_id=c['id']) }}">
+      <div class="info">
+        <div class="title">FROTA {{ c['frota'] }} · {{ c['data'] }}</div>
+        <div class="sub">
+          Calendário {{ c['calendario'] or '—' }} · Turno {{ c['turno'] or '—' }} ·
+          Apresentação {{ c['hora_apresentacao'] or '—' }} ·
+          {{ c['responsavel_nome'] }} (mat. {{ c['responsavel_matricula'] }})
+        </div>
+      </div>
+      {% if r.n_faltantes == 0 %}
+        <span class="stamp stamp-ok">Completa</span>
+      {% else %}
+        <span class="stamp stamp-danger">{{ r.n_faltantes }} faltante{{ 's' if r.n_faltantes > 1 else '' }}</span>
+      {% endif %}
+    </a>
+  {% endfor %}
+{% else %}
+  <div class="empty-state">
+    <div class="big">📑</div>
+    <p>Nenhum checklist registrado ainda.</p>
+    <a class="btn btn-primary" href="{{ url_for('novo_checklist') }}">Criar primeiro checklist</a>
+  </div>
+{% endif %}
+
+{% endblock %}

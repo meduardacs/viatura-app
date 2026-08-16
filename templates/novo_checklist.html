@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block title %}Novo checklist{% endblock %}
+{% block content %}
+
+<h1 style="margin-bottom:4px;">Novo checklist diário</h1>
+<p class="helper-text">Preencha os dados da viatura e marque cada equipamento como presente ou faltante.</p>
+
+<form method="post" action="{{ url_for('novo_checklist') }}">
+
+  <div class="card">
+    <div class="grid-fields">
+      <div class="field">
+        <label>Data</label>
+        <input type="date" name="data" value="{{ hoje }}" required>
+      </div>
+      <div class="field">
+        <label>Frota / SKY</label>
+        <input type="text" name="frota" placeholder="3313" required>
+      </div>
+      <div class="field">
+        <label>Calendário</label>
+        <input type="text" name="calendario" placeholder="14bv0013">
+      </div>
+      <div class="field">
+        <label>CT Medidores</label>
+        <input type="text" name="ct_medidores" placeholder="2B440K">
+      </div>
+      <div class="field">
+        <label>Turno</label>
+        <input type="text" name="turno" placeholder="14h às 22h">
+      </div>
+      <div class="field">
+        <label>Hora da apresentação</label>
+        <input type="time" name="hora_apresentacao">
+      </div>
+      <div class="field">
+        <label>Responsável (nome)</label>
+        <input type="text" name="responsavel_nome" placeholder="Nome completo" required>
+      </div>
+      <div class="field">
+        <label>Matrícula do responsável</label>
+        <input type="text" name="responsavel_matricula" placeholder="0000000" required>
+      </div>
+    </div>
+  </div>
+
+  <div class="section-title">Equipamentos</div>
+  <p class="helper-text">Ligado = equipamento presente na viatura. Desligado = equipamento faltante.</p>
+
+  <div class="eq-list">
+    {% for eq in equipamentos %}
+      <label class="eq-item">
+        <span class="name">{{ eq }}</span>
+        <span class="toggle">
+          <input type="checkbox" name="status__{{ eq }}" checked>
+          <span class="slider"></span>
+        </span>
+      </label>
+    {% endfor %}
+  </div>
+
+  <div style="margin-top:24px; display:flex; gap:10px; flex-wrap:wrap;">
+    <button type="submit" class="btn btn-primary">Salvar checklist</button>
+    <a class="btn" href="{{ url_for('index') }}">Cancelar</a>
+  </div>
+</form>
+
+{% endblock %}

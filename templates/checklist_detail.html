@@ -1,0 +1,122 @@
+{% extends "base.html" %}
+{% block title %}Checklist {{ checklist['frota'] }} · {{ checklist['data'] }}{% endblock %}
+{% block content %}
+
+<div class="ticket">
+  <div class="ticket-head">
+    <div>
+      <h2>Frota {{ checklist['frota'] }}</h2>
+      <div class="meta">
+        DATA {{ checklist['data'] }}<br>
+        CALENDÁRIO {{ checklist['calendario'] or '—' }} · CT {{ checklist['ct_medidores'] or '—' }}<br>
+        TURNO {{ checklist['turno'] or '—' }} · APRESENTAÇÃO {{ checklist['hora_apresentacao'] or '—' }}<br>
+        RESPONSÁVEL {{ checklist['responsavel_nome'] }} (MAT. {{ checklist['responsavel_matricula'] }})
+      </div>
+    </div>
+    {% if completo %}
+      <span class="stamp stamp-ok">✅ Viatura completa</span>
+    {% else %}
+      <span class="stamp stamp-danger">⚠️ {{ faltantes|length }} item(ns) faltante(s)</span>
+    {% endif %}
+  </div>
+
+  <div class="ticket-body">
+
+    {% if not completo %}
+      <div class="section-title" style="margin-top:0;">Materiais faltantes</div>
+
+      {% for item in faltantes %}
+        {% set movs = movimentacoes.get(item['equipamento'], []) %}
+        {% set aberta = movs | selectattr('devolvido', 'equalto', 0) | list %}
+        <div class="item-row" style="flex-direction:column; align-items:stretch;">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <span class="name">🔧 {{ item['equipamento'] }}</span>
+            {% if aberta %}
+              <span class="pill pill-danger">com terceiro</span>
+            {% else %}
+              <span class="pill pill-danger">sem registro de retirada</span>
+            {% endif %}
+          </div>
+
+          {% for m in movs %}
+            <div class="mov-card">
+              <div class="row">
+                <span><span class="label">Retirado por</span>{{ m['retirado_por_nome'] }} (mat. {{ m['retirado_por_matricula'] }})</span>
+              </div>
+              <div class="row">
+                <span><span class="label">Está com</span>{{ m['com_quem_esta_nome'] }} (mat. {{ m['com_quem_esta_matricula'] }})</span>
+              </div>
+              <div class="row">
+                <span><span class="label">Retirado em</span>{{ m['data_retirada'] }}</span>
+                {% if m['devolvido'] %}
+                  <span class="pill pill-ok">Devolvido em {{ m['data_devolucao'] }}</span>
+                {% else %}
+                  <span class="pill pill-danger">Em aberto</span>
+                {% endif %}
+              </div>
+              {% if m['observacao'] %}
+                <div class="row"><span><span class="label">Obs.</span>{{ m['observacao'] }}</span></div>
+              {% endif %}
+              {% if not m['devolvido'] %}
+                <form method="post" action="{{ url_for('devolver_material', mov_id=m['id']) }}" style="margin-top:8px;">
+                  <button type="submit" class="btn btn-sm">Marcar como devolvido</button>
+                </form>
+              {% endif %}
+            </div>
+          {% endfor %}
+
+          <details class="mini-form">
+            <summary>+ Registrar retirada / responsável</summary>
+            <form method="post" action="{{ url_for('registrar_movimentacao', checklist_id=checklist['id']) }}">
+              <input type="hidden" name="equipamento" value="{{ item['equipamento'] }}">
+              <div class="field full">
+                <label>Retirado por (nome)</label>
+                <input type="text" name="retirado_por_nome" required>
+              </div>
+              <div class="field">
+                <label>Matrícula</label>
+                <input type="text" name="retirado_por_matricula" required>
+              </div>
+              <div class="field full">
+                <label>Está com (nome)</label>
+                <input type="text" name="com_quem_esta_nome" required>
+              </div>
+              <div class="field">
+                <label>Matrícula</label>
+                <input type="text" name="com_quem_esta_matricula" required>
+              </div>
+              <div class="field full">
+                <label>Observação (opcional)</label>
+                <input type="text" name="observacao" placeholder="Ex: enviado para manutenção">
+              </div>
+              <div class="full">
+                <button type="submit" class="btn btn-primary btn-sm">Salvar registro</button>
+              </div>
+            </form>
+          </details>
+        </div>
+      {% endfor %}
+    {% endif %}
+
+    <div class="section-title">Todos os equipamentos ({{ itens|length }})</div>
+    <div class="eq-list">
+      {% for item in itens %}
+        <div class="eq-item">
+          <span class="name">{{ item['equipamento'] }}</span>
+          {% if item['status'] == 'completo' %}
+            <span class="pill pill-ok">✅ Presente</span>
+          {% else %}
+            <span class="pill pill-danger">❌ Faltando</span>
+          {% endif %}
+        </div>
+      {% endfor %}
+    </div>
+
+  </div>
+</div>
+
+<div style="margin-top:20px;">
+  <a class="btn" href="{{ url_for('index') }}">← Voltar aos checklists</a>
+</div>
+
+{% endblock %}

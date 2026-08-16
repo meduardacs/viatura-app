@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Materiais em aberto{% endblock %}
+{% block content %}
+
+<h1 style="margin-bottom:4px;">Materiais em aberto</h1>
+<p class="helper-text">Todos os equipamentos retirados que ainda não foram devolvidos, de qualquer viatura/checklist.</p>
+
+{% if movs %}
+  {% for m in movs %}
+    <div class="mov-card" style="background: var(--surface); margin-top:0; margin-bottom:12px;">
+      <div class="row">
+        <span class="name" style="font-weight:700;">🔧 {{ m['equipamento'] }}</span>
+        <span class="pill pill-danger">Em aberto</span>
+      </div>
+      <div class="row">
+        <span><span class="label">Frota</span>{{ m['frota'] }} · {{ m['data_checklist'] }}</span>
+      </div>
+      <div class="row">
+        <span><span class="label">Retirado por</span>{{ m['retirado_por_nome'] }} (mat. {{ m['retirado_por_matricula'] }})</span>
+      </div>
+      <div class="row">
+        <span><span class="label">Está com</span>{{ m['com_quem_esta_nome'] }} (mat. {{ m['com_quem_esta_matricula'] }})</span>
+      </div>
+      <div class="row">
+        <span><span class="label">Desde</span>{{ m['data_retirada'] }}</span>
+      </div>
+      <form method="post" action="{{ url_for('devolver_material', mov_id=m['id']) }}" style="margin-top:8px;">
+        <button type="submit" class="btn btn-sm">Marcar como devolvido</button>
+      </form>
+      <div style="margin-top:8px;">
+        <a class="btn btn-sm" href="{{ url_for('checklist_detail', checklist_id=m['checklist_id']) }}">Ver checklist</a>
+      </div>
+    </div>
+  {% endfor %}
+{% else %}
+  <div class="empty-state">
+    <div class="big">✅</div>
+    <p>Nenhum material em aberto no momento.</p>
+  </div>
+{% endif %}
+
+{% endblock %}
